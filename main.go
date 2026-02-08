@@ -1,8 +1,10 @@
 package main
 
 import (
+	"embed"
 	"flag"
 	"fmt"
+	"io/fs"
 	"log"
 	"net/http"
 	"os"
@@ -12,6 +14,12 @@ import (
 	"github.com/acorello/mermaid-viewer/internal/sse"
 	"github.com/acorello/mermaid-viewer/internal/watcher"
 )
+
+//go:embed templates/viewer.html
+var templateFS embed.FS
+
+//go:embed static/*
+var staticFS embed.FS
 
 func main() {
 	flag.Parse()
@@ -50,12 +58,17 @@ func main() {
 	}
 	defer fileWatcher.Stop()
 
-	htmlHandler, err := handlers.NewHTMLHandler("templates/viewer.html", fileWatcher)
+	htmlHandler, err := handlers.NewHTMLHandler(templateFS, fileWatcher)
 	if err != nil {
 		log.Fatalf("Error creating HTML handler: %v", err)
 	}
 
-	http.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
+	// Serve static files from embedded FS
+	staticSubFS, err := fs.Sub(staticFS, "static")
+	if err != nil {
+		log.Fatalf("Error creating static sub-filesystem: %v", err)
+	}
+	http.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.FS(staticSubFS))))
 	http.Handle("/events", broker)
 	http.Handle("/", htmlHandler)
 

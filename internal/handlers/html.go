@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"embed"
 	"html/template"
 	"log"
 	"net/http"
@@ -17,8 +18,8 @@ type ViewerData struct {
 	InitialDiagram string
 }
 
-func NewHTMLHandler(templatePath string, w *watcher.Watcher) (*HTMLHandler, error) {
-	tmpl, err := template.ParseFiles(templatePath)
+func NewHTMLHandler(templateFS embed.FS, w *watcher.Watcher) (*HTMLHandler, error) {
+	tmpl, err := template.ParseFS(templateFS, "templates/viewer.html")
 	if err != nil {
 		return nil, err
 	}
