@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Mermaid Diagram Viewer - Live Reload</title>
+        <link rel="stylesheet" href="/static/css/style.css" />
+        <script src="https://cdn.jsdelivr.net/npm/mermaid@latest/dist/mermaid.min.js"></script>
+    </head>
+    <body>
+        <div id="app" data-initial-diagram="{{.InitialDiagram}}">
+            <div class="container">
+                <h1>Mermaid Diagram Viewer - Live Reload</h1>
+                <div id="status" class="status">Connecting...</div>
+
+                <div class="button-row">
+                    <button onclick="toggleSource()">Show Source</button>
+                </div>
+
+                <div id="error"></div>
+
+                <div class="output-section">
+                    <h2>Rendered Diagram:</h2>
+                    <div id="mermaidOutput"></div>
+                </div>
+
+                <div id="sourcePanel">
+                    <h3>Diagram Source:</h3>
+                    <pre id="sourceCode"></pre>
+                </div>
+            </div>
+        </div>
+
+        <script src="/static/js/app.js"></script>
+    </body>
+</html>
